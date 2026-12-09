@@ -18,6 +18,7 @@ Package v1alpha1 contains API Schema definitions for the openstack v1alpha1 API 
 - [Flavor](#flavor)
 - [FloatingIP](#floatingip)
 - [Group](#group)
+- [HostAggregate](#hostaggregate)
 - [Image](#image)
 - [KeyPair](#keypair)
 - [Limit](#limit)
@@ -38,6 +39,7 @@ Package v1alpha1 contains API Schema definitions for the openstack v1alpha1 API 
 - [ShareNetwork](#sharenetwork)
 - [Subnet](#subnet)
 - [SubnetPool](#subnetpool)
+- [SwiftContainer](#swiftcontainer)
 - [Trunk](#trunk)
 - [User](#user)
 - [Volume](#volume)
@@ -137,7 +139,7 @@ _Appears in:_
 | `name` _[OpenStackName](#openstackname)_ | name will be the name of the created resource. If not specified, the<br />name of the ORC object will be used. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
 | `projectRef` _[KubernetesNameRef](#kubernetesnameref)_ | projectRef is a reference to the ORC Project which this resource is associated with. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `ipVersion` _[IPVersion](#ipversion)_ | ipVersion is the IP protocol version. |  | Enum: [4 6] <br />Required: \{\} <br /> |
-| `shared` _boolean_ | shared indicates whether this resource is shared across all<br />projects or not. By default, only admin users can change set<br />this value. We can't unshared a shared address scope; Neutron<br />enforces this. |  | Optional: \{\} <br /> |
+| `shared` _boolean_ | shared indicates whether this resource is shared across all<br />projects or not. By default, only admin users can set this value.<br />Once true, it cannot be set to false or removed. |  | Optional: \{\} <br /> |
 
 
 #### AddressScopeResourceStatus
@@ -523,6 +525,7 @@ _Appears in:_
 - [FlavorSpec](#flavorspec)
 - [FloatingIPSpec](#floatingipspec)
 - [GroupSpec](#groupspec)
+- [HostAggregateSpec](#hostaggregatespec)
 - [ImageSpec](#imagespec)
 - [KeyPairSpec](#keypairspec)
 - [LimitSpec](#limitspec)
@@ -542,6 +545,7 @@ _Appears in:_
 - [ShareNetworkSpec](#sharenetworkspec)
 - [SubnetPoolSpec](#subnetpoolspec)
 - [SubnetSpec](#subnetspec)
+- [SwiftContainerSpec](#swiftcontainerspec)
 - [TrunkSpec](#trunkspec)
 - [UserSpec](#userspec)
 - [VolumeSpec](#volumespec)
@@ -1276,6 +1280,7 @@ _Appears in:_
 | `extraSpecs` _[FlavorExtraSpec](#flavorextraspec) array_ | extraSpecs is a list of key-value pairs that define extra specifications for the flavor. |  | MaxItems: 128 <br />Optional: \{\} <br /> |
 | `isPublic` _boolean_ | isPublic flags a flavor as being available to all projects or not. |  | Optional: \{\} <br /> |
 | `ephemeral` _integer_ | ephemeral is the size of the ephemeral disk that will be created, in GiB.<br />Ephemeral disks may be written over on server state changes. So should only<br />be used as a scratch space for applications that are aware of its<br />limitations. Defaults to 0. |  | Minimum: 0 <br />Optional: \{\} <br /> |
+| `projectRefs` _[KubernetesNameRef](#kubernetesnameref) array_ | projectRefs contains ORC Projects which have access to this flavor. |  | MaxItems: 4096 <br />MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 
 
 #### FlavorResourceStatus
@@ -1300,6 +1305,7 @@ _Appears in:_
 | `extraSpecs` _[FlavorExtraSpecStatus](#flavorextraspecstatus) array_ | extraSpecs is a map of key-value pairs that define extra specifications for the flavor. |  | MaxItems: 128 <br />Optional: \{\} <br /> |
 | `isPublic` _boolean_ | isPublic flags a flavor as being available to all projects or not. |  | Optional: \{\} <br /> |
 | `ephemeral` _integer_ | ephemeral is the size of the ephemeral disk, in GiB. |  | Optional: \{\} <br /> |
+| `projectIDs` _string array_ | projectIDs lists the IDs of the Projects which have access to this flavor. |  | MaxItems: 4096 <br />items:MaxLength: 4096 <br />Optional: \{\} <br /> |
 
 
 #### FlavorSpec
@@ -1654,6 +1660,142 @@ _Appears in:_
 | `POST` |  |
 | `PUT` |  |
 | `TRACE` |  |
+
+
+#### HostAggregate
+
+
+
+HostAggregate is the Schema for an ORC resource.
+
+
+
+
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `apiVersion` _string_ | `openstack.k-orc.cloud/v1alpha1` | | |
+| `kind` _string_ | `HostAggregate` | | |
+| `metadata` _[ObjectMeta](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#objectmeta-v1-meta)_ | Refer to Kubernetes API documentation for fields of `metadata`. |  | Optional: \{\} <br /> |
+| `spec` _[HostAggregateSpec](#hostaggregatespec)_ | spec specifies the desired state of the resource. |  | Required: \{\} <br /> |
+| `status` _[HostAggregateStatus](#hostaggregatestatus)_ | status defines the observed state of the resource. |  | Optional: \{\} <br /> |
+
+
+#### HostAggregateFilter
+
+
+
+HostAggregateFilter defines an existing resource by its properties
+
+_Validation:_
+- MinProperties: 1
+
+_Appears in:_
+- [HostAggregateImport](#hostaggregateimport)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _[OpenStackName](#openstackname)_ | name of the existing resource |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
+| `availabilityZone` _string_ | availabilityZone is the availability zone of the host aggregate. |  | MaxLength: 255 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+
+
+#### HostAggregateImport
+
+
+
+HostAggregateImport specifies an existing resource which will be imported instead of
+creating a new one
+
+_Validation:_
+- MaxProperties: 1
+- MinProperties: 1
+
+_Appears in:_
+- [HostAggregateSpec](#hostaggregatespec)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `id` _string_ | id contains the unique identifier of an existing OpenStack resource. Note<br />that when specifying an import by ID, the resource MUST already exist.<br />The ORC object will enter an error state if the resource does not exist. |  | MaxLength: 10 <br />Optional: \{\} <br /> |
+| `filter` _[HostAggregateFilter](#hostaggregatefilter)_ | filter contains a resource query which is expected to return a single<br />result. The controller will continue to retry if filter returns no<br />results. If filter returns multiple results the controller will set an<br />error state and will not continue to retry. |  | MinProperties: 1 <br />Optional: \{\} <br /> |
+
+
+#### HostAggregateResourceSpec
+
+
+
+HostAggregateResourceSpec contains the desired state of the resource.
+
+
+
+_Appears in:_
+- [HostAggregateSpec](#hostaggregatespec)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _[OpenStackName](#openstackname)_ | name will be the name of the created resource. If not specified, the<br />name of the ORC object will be used. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
+| `availabilityZone` _string_ | availabilityZone is the availability zone of the host aggregate.<br />The availability zone must not include ‘:’ in its name. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^:]+$` <br />Optional: \{\} <br /> |
+
+
+#### HostAggregateResourceStatus
+
+
+
+HostAggregateResourceStatus represents the observed state of the resource.
+
+
+
+_Appears in:_
+- [HostAggregateStatus](#hostaggregatestatus)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _string_ | name is a Human-readable name for the resource. Might not be unique. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `availabilityZone` _string_ | availabilityZone is the availability zone of the host aggregate. |  | MaxLength: 255 <br />Optional: \{\} <br /> |
+| `deleted` _boolean_ | deleted is a boolean indicating whether this aggregate is deleted or not. |  | Optional: \{\} <br /> |
+| `uuid` _[UUID](#uuid)_ | uuid is the UUID of the host aggregate. |  | Format: uuid <br />MaxLength: 36 <br />Optional: \{\} <br /> |
+| `createdAt` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | createdAt shows the date and time when the resource was created. |  | Optional: \{\} <br /> |
+| `updatedAt` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | updatedAt shows the date and time when the resource was updated. |  | Optional: \{\} <br /> |
+| `deletedAt` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | deletedAt shows the date and time when the resource was deleted. |  | Optional: \{\} <br /> |
+
+
+#### HostAggregateSpec
+
+
+
+HostAggregateSpec defines the desired state of an ORC object.
+
+
+
+_Appears in:_
+- [HostAggregate](#hostaggregate)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `import` _[HostAggregateImport](#hostaggregateimport)_ | import refers to an existing OpenStack resource which will be imported instead of<br />creating a new one. |  | MaxProperties: 1 <br />MinProperties: 1 <br />Optional: \{\} <br /> |
+| `resource` _[HostAggregateResourceSpec](#hostaggregateresourcespec)_ | resource specifies the desired state of the resource.<br />resource may not be specified if the management policy is `unmanaged`.<br />resource must be specified if the management policy is `managed`. |  | Optional: \{\} <br /> |
+| `managementPolicy` _[ManagementPolicy](#managementpolicy)_ | managementPolicy defines how ORC will treat the object. Valid values are<br />`managed`: ORC will create, update, and delete the resource; `unmanaged`:<br />ORC will import an existing resource, and will not apply updates to it or<br />delete it. | managed | Enum: [managed unmanaged] <br />Optional: \{\} <br /> |
+| `managedOptions` _[ManagedOptions](#managedoptions)_ | managedOptions specifies options which may be applied to managed objects. |  | Optional: \{\} <br /> |
+| `resyncPeriod` _[Duration](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#duration-v1-meta)_ | resyncPeriod defines how frequently the controller will re-reconcile<br />this resource even when no changes have been detected. This overrides<br />the global default resync period. The value must be a valid Go duration<br />string, e.g. "10m", "1h". Set to "0s" to disable periodic resync for<br />this resource. Very low values may cause excessive OpenStack API load. |  | Optional: \{\} <br /> |
+| `cloudCredentialsRef` _[CloudCredentialsReference](#cloudcredentialsreference)_ | cloudCredentialsRef points to a secret containing OpenStack credentials |  | Required: \{\} <br /> |
+
+
+#### HostAggregateStatus
+
+
+
+HostAggregateStatus defines the observed state of an ORC resource.
+
+
+
+_Appears in:_
+- [HostAggregate](#hostaggregate)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `conditions` _[Condition](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#condition-v1-meta) array_ | conditions represents the observed status of the object.<br />Known .status.conditions.type are: "Available", "Progressing"<br />Available represents the availability of the OpenStack resource. If it is<br />true then the resource is ready for use.<br />Progressing indicates whether the controller is still attempting to<br />reconcile the current state of the OpenStack resource to the desired<br />state. Progressing will be False either because the desired state has<br />been achieved, or because some terminal error prevents it from ever being<br />achieved and the controller is no longer attempting to reconcile. If<br />Progressing is True, an observer waiting on the resource should continue<br />to wait. |  | MaxItems: 32 <br />Optional: \{\} <br /> |
+| `id` _string_ | id is the unique identifier of the OpenStack resource. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `resource` _[HostAggregateResourceStatus](#hostaggregateresourcestatus)_ | resource contains the observed state of the OpenStack resource. |  | Optional: \{\} <br /> |
+| `lastSyncTime` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | lastSyncTime is the timestamp of the last successful reconciliation<br />that fetched state from OpenStack. It is updated each time the<br />controller successfully reads the resource state from the OpenStack<br />API. |  | Optional: \{\} <br /> |
 
 
 #### HostID
@@ -2431,6 +2573,7 @@ _Appears in:_
 - [EndpointFilter](#endpointfilter)
 - [EndpointResourceSpec](#endpointresourcespec)
 - [ExternalGateway](#externalgateway)
+- [FlavorResourceSpec](#flavorresourcespec)
 - [FloatingIPFilter](#floatingipfilter)
 - [FloatingIPResourceSpec](#floatingipresourcespec)
 - [GroupFilter](#groupfilter)
@@ -2669,6 +2812,7 @@ _Appears in:_
 - [FlavorSpec](#flavorspec)
 - [FloatingIPSpec](#floatingipspec)
 - [GroupSpec](#groupspec)
+- [HostAggregateSpec](#hostaggregatespec)
 - [ImageSpec](#imagespec)
 - [KeyPairSpec](#keypairspec)
 - [LimitSpec](#limitspec)
@@ -2688,6 +2832,7 @@ _Appears in:_
 - [ShareNetworkSpec](#sharenetworkspec)
 - [SubnetPoolSpec](#subnetpoolspec)
 - [SubnetSpec](#subnetspec)
+- [SwiftContainerSpec](#swiftcontainerspec)
 - [TrunkSpec](#trunkspec)
 - [UserSpec](#userspec)
 - [VolumeSpec](#volumespec)
@@ -2716,6 +2861,7 @@ _Appears in:_
 - [FlavorSpec](#flavorspec)
 - [FloatingIPSpec](#floatingipspec)
 - [GroupSpec](#groupspec)
+- [HostAggregateSpec](#hostaggregatespec)
 - [ImageSpec](#imagespec)
 - [KeyPairSpec](#keypairspec)
 - [LimitSpec](#limitspec)
@@ -2735,6 +2881,7 @@ _Appears in:_
 - [ShareNetworkSpec](#sharenetworkspec)
 - [SubnetPoolSpec](#subnetpoolspec)
 - [SubnetSpec](#subnetspec)
+- [SwiftContainerSpec](#swiftcontainerspec)
 - [TrunkSpec](#trunkspec)
 - [UserSpec](#userspec)
 - [VolumeSpec](#volumespec)
@@ -3033,6 +3180,8 @@ _Appears in:_
 - [ApplicationCredentialResourceSpec](#applicationcredentialresourcespec)
 - [FlavorFilter](#flavorfilter)
 - [FlavorResourceSpec](#flavorresourcespec)
+- [HostAggregateFilter](#hostaggregatefilter)
+- [HostAggregateResourceSpec](#hostaggregateresourcespec)
 - [ImageFilter](#imagefilter)
 - [ImageResourceSpec](#imageresourcespec)
 - [KeyPairFilter](#keypairfilter)
@@ -3059,6 +3208,8 @@ _Appears in:_
 - [SubnetPoolFilter](#subnetpoolfilter)
 - [SubnetPoolResourceSpec](#subnetpoolresourcespec)
 - [SubnetResourceSpec](#subnetresourcespec)
+- [SwiftContainerFilter](#swiftcontainerfilter)
+- [SwiftContainerResourceSpec](#swiftcontainerresourcespec)
 - [TrunkFilter](#trunkfilter)
 - [TrunkResourceSpec](#trunkresourcespec)
 - [UserFilter](#userfilter)
@@ -5098,6 +5249,9 @@ _Appears in:_
 
 ServerResourceSpec contains the desired state of a server
 
+The deprecated reference may be restored after v3.0.0-pre1 pruned it.
+It may migrate with the same value into schedulerHints if no hints were set.
+
 
 
 _Appears in:_
@@ -5112,6 +5266,7 @@ _Appears in:_
 | `userData` _[UserDataSpec](#userdataspec)_ | userData specifies data which will be made available to the server at<br />boot time, either via the metadata service or a config drive. It is<br />typically read by a configuration service such as cloud-init or ignition. |  | MaxProperties: 1 <br />MinProperties: 1 <br />Optional: \{\} <br /> |
 | `ports` _[ServerPortSpec](#serverportspec) array_ | ports defines a list of ports which will be attached to the server. |  | MaxItems: 64 <br />MaxProperties: 1 <br />MinProperties: 1 <br />Required: \{\} <br /> |
 | `volumes` _[ServerVolumeSpec](#servervolumespec) array_ | volumes is a list of volumes attached to the server. |  | MaxItems: 64 <br />MinProperties: 1 <br />Optional: \{\} <br /> |
+| `serverGroupRef` _[KubernetesNameRef](#kubernetesnameref)_ | serverGroupRef is a reference to a ServerGroup object. The server<br />will be created in the server group. It is mutually exclusive with<br />schedulerHints.serverGroupRef.<br />Deprecated: use schedulerHints.serverGroupRef instead. This field is<br />retained for compatibility with manifests written for ORC v2. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `availabilityZone` _string_ | availabilityZone is the availability zone in which to create the server. |  | MaxLength: 255 <br />Optional: \{\} <br /> |
 | `keypairRef` _[KubernetesNameRef](#kubernetesnameref)_ | keypairRef is a reference to a KeyPair object. The server will be<br />created with this keypair for SSH access. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `tags` _[ServerTag](#servertag) array_ | tags is a list of tags which will be applied to the server. |  | MaxItems: 50 <br />MaxLength: 80 <br />MinLength: 1 <br />Optional: \{\} <br /> |
@@ -5159,7 +5314,7 @@ _Appears in:_
 
 | Field | Description | Default | Validation |
 | --- | --- | --- | --- |
-| `serverGroupRef` _[KubernetesNameRef](#kubernetesnameref)_ | serverGroupRef is a reference to a ServerGroup object. The server will be<br />scheduled on a host in the specified server group. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+| `serverGroupRef` _[KubernetesNameRef](#kubernetesnameref)_ | serverGroupRef is a reference to a ServerGroup object. The server will be<br />scheduled on a host in the specified server group. It is mutually<br />exclusive with the deprecated spec.resource.serverGroupRef. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `differentHostServerRefs` _[KubernetesNameRef](#kubernetesnameref) array_ | differentHostServerRefs is a list of references to Server objects.<br />The server will be scheduled on a different host than all specified servers. |  | MaxItems: 64 <br />MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `sameHostServerRefs` _[KubernetesNameRef](#kubernetesnameref) array_ | sameHostServerRefs is a list of references to Server objects.<br />The server will be scheduled on the same host as all specified servers. |  | MaxItems: 64 <br />MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `query` _string_ | query is a conditional statement that results in compute nodes<br />able to host the server. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
@@ -5903,6 +6058,178 @@ _Appears in:_
 | `lastSyncTime` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | lastSyncTime is the timestamp of the last successful reconciliation<br />that fetched state from OpenStack. It is updated each time the<br />controller successfully reads the resource state from the OpenStack<br />API. |  | Optional: \{\} <br /> |
 
 
+#### SwiftContainer
+
+
+
+SwiftContainer is the Schema for an ORC resource.
+
+
+
+
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `apiVersion` _string_ | `openstack.k-orc.cloud/v1alpha1` | | |
+| `kind` _string_ | `SwiftContainer` | | |
+| `metadata` _[ObjectMeta](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#objectmeta-v1-meta)_ | Refer to Kubernetes API documentation for fields of `metadata`. |  | Optional: \{\} <br /> |
+| `spec` _[SwiftContainerSpec](#swiftcontainerspec)_ | spec specifies the desired state of the resource. |  | Required: \{\} <br /> |
+| `status` _[SwiftContainerStatus](#swiftcontainerstatus)_ | status defines the observed state of the resource. |  | Optional: \{\} <br /> |
+
+
+#### SwiftContainerFilter
+
+
+
+SwiftContainerFilter defines an existing resource by its properties
+
+_Validation:_
+- MinProperties: 1
+
+_Appears in:_
+- [SwiftContainerImport](#swiftcontainerimport)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _[OpenStackName](#openstackname)_ | name is the exact name of the Swift container. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
+
+
+#### SwiftContainerImport
+
+
+
+SwiftContainerImport specifies an existing resource which will be imported instead of
+creating a new one
+
+_Validation:_
+- MaxProperties: 1
+- MinProperties: 1
+
+_Appears in:_
+- [SwiftContainerSpec](#swiftcontainerspec)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `id` _string_ | id contains the name of an existing resource. Note: This resource uses<br />the resource name as the unique identifier, not a UUID.<br />When specifying an import by ID, the resource MUST already exist.<br />The ORC object will enter an error state if the resource does not exist. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `filter` _[SwiftContainerFilter](#swiftcontainerfilter)_ | filter contains a resource query which is expected to return a single<br />result. The controller will continue to retry if filter returns no<br />results. If filter returns multiple results the controller will set an<br />error state and will not continue to retry. |  | MinProperties: 1 <br />Optional: \{\} <br /> |
+
+
+#### SwiftContainerMetadata
+
+
+
+SwiftContainerMetadata is a container metadata property.
+
+
+
+_Appears in:_
+- [SwiftContainerResourceSpec](#swiftcontainerresourcespec)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _string_ | name is the name of the metadata property, without the<br />X-Container-Meta- prefix. |  | MaxLength: 128 <br />MinLength: 1 <br />Required: \{\} <br /> |
+| `value` _string_ | value is the value of the metadata property. |  | MaxLength: 256 <br />MinLength: 1 <br />Required: \{\} <br /> |
+
+
+#### SwiftContainerMetadataStatus
+
+
+
+SwiftContainerMetadataStatus is an observed container metadata property.
+
+
+
+_Appears in:_
+- [SwiftContainerResourceStatus](#swiftcontainerresourcestatus)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _string_ | name is the name of the metadata property. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `value` _string_ | value is the value of the metadata property. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+
+
+#### SwiftContainerResourceSpec
+
+
+
+SwiftContainerResourceSpec contains the desired state of a Swift container.
+
+
+
+_Appears in:_
+- [SwiftContainerSpec](#swiftcontainerspec)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _[OpenStackName](#openstackname)_ | name will be the name of the created resource. If not specified, the<br />name of the ORC object will be used. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
+| `metadata` _[SwiftContainerMetadata](#swiftcontainermetadata) array_ | Refer to Kubernetes API documentation for fields of `metadata`. |  | MaxItems: 90 <br />Optional: \{\} <br /> |
+| `readACL` _string_ | readACL is the X-Container-Read access control list. |  | MaxLength: 1024 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+| `writeACL` _string_ | writeACL is the X-Container-Write access control list. |  | MaxLength: 1024 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+| `storagePolicy` _string_ | storagePolicy is the name of the Swift storage policy for the container. |  | MaxLength: 255 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+
+
+#### SwiftContainerResourceStatus
+
+
+
+SwiftContainerResourceStatus represents the observed state of the resource.
+
+
+
+_Appears in:_
+- [SwiftContainerStatus](#swiftcontainerstatus)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _string_ | name is the name of the container in Swift. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `metadata` _[SwiftContainerMetadataStatus](#swiftcontainermetadatastatus) array_ | Refer to Kubernetes API documentation for fields of `metadata`. |  | MaxItems: 128 <br />Optional: \{\} <br /> |
+| `readACL` _string_ | readACL is the X-Container-Read access control list. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `writeACL` _string_ | writeACL is the X-Container-Write access control list. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `storagePolicy` _string_ | storagePolicy is the name of the Swift storage policy for the container. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `bytesUsed` _integer_ | bytesUsed is the total number of bytes stored in the container. |  | Optional: \{\} <br /> |
+| `objectCount` _integer_ | objectCount is the number of objects stored in the container. |  | Optional: \{\} <br /> |
+
+
+#### SwiftContainerSpec
+
+
+
+SwiftContainerSpec defines the desired state of an ORC object.
+
+
+
+_Appears in:_
+- [SwiftContainer](#swiftcontainer)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `import` _[SwiftContainerImport](#swiftcontainerimport)_ | import refers to an existing OpenStack resource which will be imported instead of<br />creating a new one. |  | MaxProperties: 1 <br />MinProperties: 1 <br />Optional: \{\} <br /> |
+| `resource` _[SwiftContainerResourceSpec](#swiftcontainerresourcespec)_ | resource specifies the desired state of the resource.<br />resource may not be specified if the management policy is `unmanaged`.<br />resource must be specified if the management policy is `managed`. |  | Optional: \{\} <br /> |
+| `managementPolicy` _[ManagementPolicy](#managementpolicy)_ | managementPolicy defines how ORC will treat the object. Valid values are<br />`managed`: ORC will create, update, and delete the resource; `unmanaged`:<br />ORC will import an existing resource, and will not apply updates to it or<br />delete it. | managed | Enum: [managed unmanaged] <br />Optional: \{\} <br /> |
+| `managedOptions` _[ManagedOptions](#managedoptions)_ | managedOptions specifies options which may be applied to managed objects. |  | Optional: \{\} <br /> |
+| `resyncPeriod` _[Duration](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#duration-v1-meta)_ | resyncPeriod defines how frequently the controller will re-reconcile<br />this resource even when no changes have been detected. This overrides<br />the global default resync period. The value must be a valid Go duration<br />string, e.g. "10m", "1h". Set to "0s" to disable periodic resync for<br />this resource. Very low values may cause excessive OpenStack API load. |  | Optional: \{\} <br /> |
+| `cloudCredentialsRef` _[CloudCredentialsReference](#cloudcredentialsreference)_ | cloudCredentialsRef points to a secret containing OpenStack credentials |  | Required: \{\} <br /> |
+
+
+#### SwiftContainerStatus
+
+
+
+SwiftContainerStatus defines the observed state of an ORC resource.
+
+
+
+_Appears in:_
+- [SwiftContainer](#swiftcontainer)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `conditions` _[Condition](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#condition-v1-meta) array_ | conditions represents the observed status of the object.<br />Known .status.conditions.type are: "Available", "Progressing"<br />Available represents the availability of the OpenStack resource. If it is<br />true then the resource is ready for use.<br />Progressing indicates whether the controller is still attempting to<br />reconcile the current state of the OpenStack resource to the desired<br />state. Progressing will be False either because the desired state has<br />been achieved, or because some terminal error prevents it from ever being<br />achieved and the controller is no longer attempting to reconcile. If<br />Progressing is True, an observer waiting on the resource should continue<br />to wait. |  | MaxItems: 32 <br />Optional: \{\} <br /> |
+| `id` _string_ | id is the unique identifier of the OpenStack resource. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `resource` _[SwiftContainerResourceStatus](#swiftcontainerresourcestatus)_ | resource contains the observed state of the OpenStack resource. |  | Optional: \{\} <br /> |
+| `lastSyncTime` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | lastSyncTime is the timestamp of the last successful reconciliation<br />that fetched state from OpenStack. It is updated each time the<br />controller successfully reads the resource state from the OpenStack<br />API. |  | Optional: \{\} <br /> |
+
+
 #### Trunk
 
 
@@ -6093,6 +6420,19 @@ _Appears in:_
 | `segmentationID` _integer_ | segmentationID is the segmentation ID for the subport (e.g. VLAN ID). |  | Optional: \{\} <br /> |
 | `segmentationType` _string_ | segmentationType is the segmentation type for the subport (e.g. vlan). |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
 
+
+#### UUID
+
+_Underlying type:_ _string_
+
+
+
+_Validation:_
+- Format: uuid
+- MaxLength: 36
+
+_Appears in:_
+- [HostAggregateResourceStatus](#hostaggregateresourcestatus)
 
 
 

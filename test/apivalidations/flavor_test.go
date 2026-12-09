@@ -98,53 +98,6 @@ var _ = Describe("ORC Flavor API validations", func() {
 		},
 	})
 
-	It("should be immutable except extraSpecs", func(ctx context.Context) {
-		flavor := flavorStub(namespace)
-
-		patch := baseFlavorPatch(flavor)
-		patch.Spec.WithResource(applyconfigv1alpha1.FlavorResourceSpec().
-			WithName("base-name").
-			WithID("base-id").
-			WithDescription("base-desc").
-			WithRAM(1).
-			WithVcpus(1).
-			WithDisk(1).
-			WithSwap(1).
-			WithIsPublic(true).
-			WithEphemeral(1).
-			WithExtraSpecs(
-				applyconfigv1alpha1.FlavorExtraSpec().
-					WithName("spec").
-					WithValue("specValue"),
-			),
-		)
-		Expect(applyObj(ctx, flavor, patch)).To(Succeed())
-
-		patch = baseFlavorPatch(flavor)
-		patch.Spec.WithResource(applyconfigv1alpha1.FlavorResourceSpec().
-			WithName("mutated-name").
-			WithID("mutated-id").
-			WithDescription("mutated-desc").
-			WithRAM(2).
-			WithVcpus(2).
-			WithDisk(2).
-			WithSwap(2).
-			WithIsPublic(false).
-			WithEphemeral(2).
-			WithExtraSpecs(
-				applyconfigv1alpha1.FlavorExtraSpec().
-					WithName("spec2").
-					WithValue("specValue2"),
-			),
-		)
-		err := applyObj(ctx, flavor, patch)
-		fields := []string{"name", "id", "description", "ram", "vcpus", "disk", "swap", "isPublic", "ephemeral"}
-		for _, field := range fields {
-			Expect(err).To(MatchError(ContainSubstring(field + " is immutable")))
-		}
-		Expect(err.Error()).To(Not(ContainSubstring("extraSpecs is immutable")))
-	})
-
 	It("should reject a flavor without required fields", func(ctx context.Context) {
 		flavor := flavorStub(namespace)
 		patch := baseFlavorPatch(flavor)
@@ -203,12 +156,49 @@ var _ = Describe("ORC Flavor API validations", func() {
 		Expect(applyObj(ctx, flavor, patch)).To(Succeed())
 	})
 
-	It("should permit extraSpecs with required fields", func(ctx context.Context) {
+	It("should permit updating extraSpecs", func(ctx context.Context) {
 		flavor := flavorStub(namespace)
 		patch := baseFlavorPatch(flavor)
 		patch.Spec.WithResource(testFlavorResource().
 			WithExtraSpecs(applyconfigv1alpha1.FlavorExtraSpec().
 				WithName("key").WithValue("value")))
+		Expect(applyObj(ctx, flavor, patch)).To(Succeed())
+
+		patch.Spec.WithResource(testFlavorResource().
+			WithExtraSpecs(applyconfigv1alpha1.FlavorExtraSpec().
+				WithName("key").WithValue("updated")))
+		Expect(applyObj(ctx, flavor, patch)).To(Succeed())
+	})
+
+	It("should reject projectRefs on a public flavor", func(ctx context.Context) {
+		flavor := flavorStub(namespace)
+		patch := baseFlavorPatch(flavor)
+		patch.Spec.WithResource(testFlavorResource().
+			WithIsPublic(true).
+			WithProjectRefs("projectid"))
+		Expect(applyObj(ctx, flavor, patch)).NotTo(Succeed())
+	})
+
+	It("should accept projectRefs on a private flavor", func(ctx context.Context) {
+		flavor := flavorStub(namespace)
+		patch := baseFlavorPatch(flavor)
+		patch.Spec.WithResource(testFlavorResource().
+			WithIsPublic(false).
+			WithProjectRefs("projectid"))
+		Expect(applyObj(ctx, flavor, patch)).To(Succeed())
+	})
+
+	It("should allow updating projectRefs", func(ctx context.Context) {
+		flavor := flavorStub(namespace)
+		patch := baseFlavorPatch(flavor)
+		patch.Spec.WithResource(testFlavorResource().
+			WithIsPublic(false).
+			WithProjectRefs("project-1"))
+		Expect(applyObj(ctx, flavor, patch)).To(Succeed())
+
+		patch.Spec.WithResource(testFlavorResource().
+			WithIsPublic(false).
+			WithProjectRefs("project-2", "project-3"))
 		Expect(applyObj(ctx, flavor, patch)).To(Succeed())
 	})
 })

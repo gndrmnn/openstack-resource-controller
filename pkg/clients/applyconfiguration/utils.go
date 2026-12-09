@@ -178,6 +178,20 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 		return &apiv1alpha1.GroupSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("GroupStatus"):
 		return &apiv1alpha1.GroupStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("HostAggregate"):
+		return &apiv1alpha1.HostAggregateApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("HostAggregateFilter"):
+		return &apiv1alpha1.HostAggregateFilterApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("HostAggregateImport"):
+		return &apiv1alpha1.HostAggregateImportApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("HostAggregateResourceSpec"):
+		return &apiv1alpha1.HostAggregateResourceSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("HostAggregateResourceStatus"):
+		return &apiv1alpha1.HostAggregateResourceStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("HostAggregateSpec"):
+		return &apiv1alpha1.HostAggregateSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("HostAggregateStatus"):
+		return &apiv1alpha1.HostAggregateStatusApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("HostID"):
 		return &apiv1alpha1.HostIDApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("HostRoute"):
@@ -518,6 +532,24 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 		return &apiv1alpha1.SubnetSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("SubnetStatus"):
 		return &apiv1alpha1.SubnetStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainer"):
+		return &apiv1alpha1.SwiftContainerApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerFilter"):
+		return &apiv1alpha1.SwiftContainerFilterApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerImport"):
+		return &apiv1alpha1.SwiftContainerImportApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerMetadata"):
+		return &apiv1alpha1.SwiftContainerMetadataApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerMetadataStatus"):
+		return &apiv1alpha1.SwiftContainerMetadataStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerResourceSpec"):
+		return &apiv1alpha1.SwiftContainerResourceSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerResourceStatus"):
+		return &apiv1alpha1.SwiftContainerResourceStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerSpec"):
+		return &apiv1alpha1.SwiftContainerSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SwiftContainerStatus"):
+		return &apiv1alpha1.SwiftContainerStatusApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("Trunk"):
 		return &apiv1alpha1.TrunkApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("TrunkFilter"):

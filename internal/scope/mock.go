@@ -42,6 +42,7 @@ type MockScopeFactory struct {
 	RecordSetClient             *mock.MockRecordSetClient
 	EndpointClient              *mock.MockEndpointClient
 	GroupClient                 *mock.MockGroupClient
+	HostAggregateClient         *mock.MockHostAggregateClient
 	IdentityClient              *mock.MockIdentityClient
 	ImageClient                 *mock.MockImageClient
 	KeyPairClient               *mock.MockKeyPairClient
@@ -52,6 +53,7 @@ type MockScopeFactory struct {
 	RoleAssignmentClient        *mock.MockRoleAssignmentClient
 	ServiceClient               *mock.MockServiceClient
 	UserClient                  *mock.MockUserClient
+	SwiftContainerClient        *mock.MockSwiftContainerClient
 	VolumeClient                *mock.MockVolumeClient
 	VolumeTypeClient            *mock.MockVolumeTypeClient
 	ShareNetworkClient          *mock.MockShareNetworkClient
@@ -70,6 +72,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 	groupClient := mock.NewMockGroupClient(mockCtrl)
 	dnsZoneClient := mock.NewMockDNSZoneClient(mockCtrl)
 	recordSetClient := mock.NewMockRecordSetClient(mockCtrl)
+	hostaggregateClient := mock.NewMockHostAggregateClient(mockCtrl)
 	identityClient := mock.NewMockIdentityClient(mockCtrl)
 	imageClient := mock.NewMockImageClient(mockCtrl)
 	keypairClient := mock.NewMockKeyPairClient(mockCtrl)
@@ -80,6 +83,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 	roleassignmentClient := mock.NewMockRoleAssignmentClient(mockCtrl)
 	serviceClient := mock.NewMockServiceClient(mockCtrl)
 	userClient := mock.NewMockUserClient(mockCtrl)
+	swiftContainerClient := mock.NewMockSwiftContainerClient(mockCtrl)
 	sharenetworkClient := mock.NewMockShareNetworkClient(mockCtrl)
 	subnetpoolClient := mock.NewMockSubnetPoolClient(mockCtrl)
 	volumeClient := mock.NewMockVolumeClient(mockCtrl)
@@ -94,6 +98,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 		EndpointClient:              endpointClient,
 		GroupClient:                 groupClient,
 		DNSZoneClient:               dnsZoneClient,
+		HostAggregateClient:         hostaggregateClient,
 		RecordSetClient:             recordSetClient,
 		IdentityClient:              identityClient,
 		ImageClient:                 imageClient,
@@ -107,6 +112,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 		ShareNetworkClient:          sharenetworkClient,
 		SubnetPoolClient:            subnetpoolClient,
 		UserClient:                  userClient,
+		SwiftContainerClient:        swiftContainerClient,
 		VolumeClient:                volumeClient,
 		VolumeTypeClient:            volumetypeClient,
 		LimitClient:                 limitClient,
@@ -172,6 +178,10 @@ func (f *MockScopeFactory) NewSubnetPoolClient() (osclients.SubnetPoolClient, er
 	return f.SubnetPoolClient, nil
 }
 
+func (f *MockScopeFactory) NewSwiftContainerClient() (osclients.SwiftContainerClient, error) {
+	return f.SwiftContainerClient, nil
+}
+
 func (f *MockScopeFactory) NewKeyPairClient() (osclients.KeyPairClient, error) {
 	return f.KeyPairClient, nil
 }
@@ -210,6 +220,10 @@ func (f *MockScopeFactory) NewEndpointClient() (osclients.EndpointClient, error)
 
 func (f *MockScopeFactory) NewApplicationCredentialClient() (osclients.ApplicationCredentialClient, error) {
 	return f.ApplicationCredentialClient, nil
+}
+
+func (f *MockScopeFactory) NewHostAggregateClient() (osclients.HostAggregateClient, error) {
+	return f.HostAggregateClient, nil
 }
 
 func (f *MockScopeFactory) ExtractToken() (*tokens.Token, error) {

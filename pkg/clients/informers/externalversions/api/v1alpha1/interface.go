@@ -40,6 +40,8 @@ type Interface interface {
 	FloatingIPs() FloatingIPInformer
 	// Groups returns a GroupInformer.
 	Groups() GroupInformer
+	// HostAggregates returns a HostAggregateInformer.
+	HostAggregates() HostAggregateInformer
 	// Images returns a ImageInformer.
 	Images() ImageInformer
 	// KeyPairs returns a KeyPairInformer.
@@ -80,6 +82,8 @@ type Interface interface {
 	Subnets() SubnetInformer
 	// SubnetPools returns a SubnetPoolInformer.
 	SubnetPools() SubnetPoolInformer
+	// SwiftContainers returns a SwiftContainerInformer.
+	SwiftContainers() SwiftContainerInformer
 	// Trunks returns a TrunkInformer.
 	Trunks() TrunkInformer
 	// Users returns a UserInformer.
@@ -139,6 +143,11 @@ func (v *version) FloatingIPs() FloatingIPInformer {
 // Groups returns a GroupInformer.
 func (v *version) Groups() GroupInformer {
 	return &groupInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
+}
+
+// HostAggregates returns a HostAggregateInformer.
+func (v *version) HostAggregates() HostAggregateInformer {
+	return &hostAggregateInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
 // Images returns a ImageInformer.
@@ -239,6 +248,11 @@ func (v *version) Subnets() SubnetInformer {
 // SubnetPools returns a SubnetPoolInformer.
 func (v *version) SubnetPools() SubnetPoolInformer {
 	return &subnetPoolInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
+}
+
+// SwiftContainers returns a SwiftContainerInformer.
+func (v *version) SwiftContainers() SwiftContainerInformer {
+	return &swiftContainerInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
 // Trunks returns a TrunkInformer.

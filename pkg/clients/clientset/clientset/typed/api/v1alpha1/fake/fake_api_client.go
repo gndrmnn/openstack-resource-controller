@@ -60,6 +60,10 @@ func (c *FakeOpenstackV1alpha1) Groups(namespace string) v1alpha1.GroupInterface
 	return newFakeGroups(c, namespace)
 }
 
+func (c *FakeOpenstackV1alpha1) HostAggregates(namespace string) v1alpha1.HostAggregateInterface {
+	return newFakeHostAggregates(c, namespace)
+}
+
 func (c *FakeOpenstackV1alpha1) Images(namespace string) v1alpha1.ImageInterface {
 	return newFakeImages(c, namespace)
 }
@@ -138,6 +142,10 @@ func (c *FakeOpenstackV1alpha1) Subnets(namespace string) v1alpha1.SubnetInterfa
 
 func (c *FakeOpenstackV1alpha1) SubnetPools(namespace string) v1alpha1.SubnetPoolInterface {
 	return newFakeSubnetPools(c, namespace)
+}
+
+func (c *FakeOpenstackV1alpha1) SwiftContainers(namespace string) v1alpha1.SwiftContainerInterface {
+	return newFakeSwiftContainers(c, namespace)
 }
 
 func (c *FakeOpenstackV1alpha1) Trunks(namespace string) v1alpha1.TrunkInterface {
